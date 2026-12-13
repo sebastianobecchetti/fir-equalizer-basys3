@@ -1,0 +1,24 @@
+# file nascosti: backup e versioni precedenti
+.*
+!.gitignore
+
+# brano protetto da diritto d'autore
+Hiromi, Anthony Jackson, Simon Phillips - Dreamer.wav
+
+# Vivado: tutto cio' che si rigenera aprendo il progetto
+progetto_vivado/fir_bank_ip/fir_bank_ip.cache/
+progetto_vivado/fir_bank_ip/fir_bank_ip.gen/
+progetto_vivado/fir_bank_ip/fir_bank_ip.runs/
+progetto_vivado/fir_bank_ip/fir_bank_ip.sim/
+progetto_vivado/fir_bank_ip/fir_bank_ip.ip_user_files/
+progetto_vivado/fir_bank_ip/fir_bank_ip.hw/
+*.jou
+*.log
+*.str
+
+# file temporanei LaTeX
+slide_img/sorgenti/*.aux
+Thumbs.db
+
+# uscite della scheda ricavate dal brano protetto (le figure .png restano)
+sweep/*.wav

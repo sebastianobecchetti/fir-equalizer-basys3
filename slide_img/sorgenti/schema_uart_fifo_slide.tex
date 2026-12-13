@@ -1,0 +1,100 @@
+% Schema UART + FIFO di uscita, per le slide. Stesso stile dello schema a blocchi.
+% Autonomo. Genera con:  xelatex schema_uart_fifo_slide.tex
+%                        pdftoppm -r 200 -png -singlefile schema_uart_fifo_slide.pdf schema_uart_fifo_slide
+\documentclass[border=10pt]{standalone}
+\usepackage{fontspec}
+\setsansfont{Helvetica Neue}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathreplacing}
+
+\definecolor{bordo}{HTML}{1A73E8}
+\definecolor{riemp}{HTML}{EDF4FD}
+\definecolor{grigio}{HTML}{9AA0A6}
+\definecolor{inchiostro}{HTML}{1D1D1F}
+
+\begin{document}
+\sffamily
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  blk/.style  = {rounded corners=4pt, draw=bordo, line width=0.9pt, fill=riemp,
+                 align=center, inner sep=7pt, minimum height=1.25cm, text=inchiostro},
+  clk/.style  = {rounded corners=4pt, draw=grigio, line width=0.9pt, fill=black!3,
+                 align=center, inner sep=7pt, minimum height=1.25cm, text=inchiostro},
+  dato/.style = {-{Stealth[length=2.6mm]}, line width=0.9pt, draw=inchiostro},
+  ctrl/.style = {-{Stealth[length=2.2mm]}, line width=0.8pt, draw=grigio},
+  et/.style   = {font=\sffamily\footnotesize, text=grigio, inner sep=2pt},
+  bitc/.style = {draw=bordo, line width=0.7pt, minimum width=6.2mm, minimum height=6.2mm,
+                 inner sep=0pt, font=\sffamily\footnotesize, text=inchiostro},
+  byt/.style  = {draw=bordo, line width=0.7pt, fill=riemp, minimum width=19mm,
+                 minimum height=8mm, inner sep=1pt, align=center,
+                 font=\sffamily\footnotesize, text=inchiostro}
+]
+
+% ---------------- riga principale
+\node[blk] (rx)   {UART RX};
+\node[blk, right=20mm of rx]    (asm)  {Assembler\\byte\,$\rightarrow$\,int16};
+\node[clk, right=20mm of asm]   (fir)  {FIR bank, sum,\\rounding};
+\node[blk, right=20mm of fir]   (fifo) {Output FIFO\\256 $\times$ 16 bit};
+\node[blk, right=20mm of fifo]  (fsm)  {Disassembler\\(state machine)};
+\node[blk, right=34mm of fsm]   (tx)   {UART TX};
+
+\coordinate (in)  at ([xshift=-16mm] rx.west);
+\coordinate (out) at ([xshift=16mm] tx.east);
+
+\draw[dato] (in) -- node[et, above] {RsRx} (rx.west);
+\draw[dato] (rx) -- node[et, above] {byte} (asm);
+\draw[dato] (asm) -- node[et, above] {16 bit} (fir);
+\draw[dato] (fir) -- node[et, above] {16 bit} (fifo);
+\draw[dato] (fifo) -- node[et, above] {16 bit} (fsm);
+\draw[dato] (tx.east) -- node[et, above] {RsTx} (out);
+
+% handshake tra macchina a stati e UART TX
+\draw[dato] ([yshift=3mm] fsm.east) -- node[et, above] {tx\_start, byte} ([yshift=3mm] tx.west);
+\draw[ctrl] ([yshift=-3mm] tx.west) -- node[et, below] {tx\_busy} ([yshift=-3mm] fsm.east);
+
+% la FIFO comanda la macchina a stati
+\draw[ctrl] ([yshift=11mm, xshift=-2mm] fsm.north) -- ([xshift=-2mm] fsm.north);
+\node[et, above, align=center] at ([yshift=11mm, xshift=-2mm] fsm.north) {starts only if the\\queue is not empty};
+
+% ---------------- trame UART (8N1) sotto i due blocchi UART
+\newcommand{\trama}[1]{%
+  \begin{scope}[shift={(#1)}]
+    \foreach \i/\l in {0/S,9/P} {\node[bitc, fill=black!10] at ({(\i-4.5)*0.62},0) {\l};}
+    \foreach \i/\l in {1/0,2/1,3/2,4/3,5/4,6/5,7/6,8/7} {\node[bitc, fill=riemp] at ({(\i-4.5)*0.62},0) {\l};}
+    \draw[decorate, decoration={brace, mirror, amplitude=2mm}, draw=grigio, line width=0.7pt]
+        ({(1-4.5)*0.62-0.31},-0.42) -- ({(8-4.5)*0.62+0.31},-0.42);
+    \node[et, align=center] at (0,-1.75) {8 data bits, LSB first\\[-1pt]
+        S = start (0), P = stop (1)\\[-1pt] 500 ns per bit = 25 clock cycles};
+  \end{scope}}
+
+% la trama dell'RX e' spostata a sinistra per non toccare i riquadri dei byte
+\coordinate (trx) at ($(rx.south)+(-14mm,-17mm)$);
+\coordinate (ttx) at ($(tx.south)+(0,-17mm)$);
+\trama{trx}
+\trama{ttx}
+\draw[ctrl] (rx.south) -- ($(rx.south)+(0,-13.8mm)$);
+\draw[ctrl] (tx.south) -- ($(tx.south)+(0,-13.8mm)$);
+
+% ---------------- il campione a 16 bit viaggia come due byte
+\coordinate (pa) at ($(asm.south)+(0,-17mm)$);
+\node[byt, anchor=north east] (a1) at ($(pa)+(-0.5mm,0)$) {1st byte\\[-1pt]bits 7..0};
+\node[byt, anchor=north west] (a2) at ($(pa)+(0.5mm,0)$)  {2nd byte\\[-1pt]bits 15..8};
+\draw[ctrl] (asm.south) -- (pa);
+\node[et] at ($(pa)+(0,-12.5mm)$) {= one 16-bit sample};
+
+\coordinate (pf) at ($(fsm.south)+(0,-17mm)$);
+\node[byt, anchor=north east] (f1) at ($(pf)+(-0.5mm,0)$) {1st byte\\[-1pt]bits 7..0};
+\node[byt, anchor=north west] (f2) at ($(pf)+(0.5mm,0)$)  {2nd byte\\[-1pt]bits 15..8};
+\draw[ctrl] (fsm.south) -- (pf);
+\node[et] at ($(pf)+(0,-12.5mm)$) {= one 16-bit sample, low byte first};
+
+% ---------------- indici della FIFO
+\node[et, align=center, below=7mm of fifo.south] {write index, read index,\\number of queued samples};
+\draw[ctrl] (fifo.south) -- ([yshift=-7mm] fifo.south);
+
+% ---------------- clock
+\node[clk, above=14mm of rx.north, xshift=0mm] (ck) {Clock wizard\\$100 \rightarrow 50$ MHz};
+\draw[ctrl] (ck.south) -- node[et, right] {clk 50 MHz} (rx.north);
+
+\end{tikzpicture}
+\end{document}

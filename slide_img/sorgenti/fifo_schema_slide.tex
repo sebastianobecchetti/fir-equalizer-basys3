@@ -1,0 +1,87 @@
+% Schema a blocchi della FIFO di uscita, per la slide (testo in inglese).
+%
+% Colori coerenti con il Waveform Viewer e con il diagramma degli stati:
+%   viola  indici e contatore della coda (txf_wr, txf_rd, txf_cnt)
+%   verde  il percorso del dato a 16 bit
+%   ciano  l'handshake verso la macchina a stati
+%
+% Genera:  xelatex fifo_schema_slide.tex
+%          pdfcrop --margins 14 fifo_schema_slide.pdf
+%          pdftoppm -png -r 170 fifo_schema_slide.pdf images/fifo_schema_slide
+\documentclass[12pt,a4paper,italian]{book}
+\input{joice/joice-style}
+\geometry{paperwidth=46cm, paperheight=19cm, margin=0.5cm}
+\pagestyle{empty}
+
+\definecolor{wvviola}{HTML}{8B5FBF}
+\definecolor{wvciano}{HTML}{2E9FC4}
+\definecolor{wvverde}{HTML}{3F8F5F}
+\definecolor{wvverdet}{HTML}{E7F3EC}
+\definecolor{wvviolat}{HTML}{F2EBF8}
+
+\begin{document}
+\noindent
+\begin{tikzpicture}[
+    x=1cm, y=1cm, font=\large,
+    cella/.style={rectangle, draw=joicehair, fill=white, line width=0.9pt,
+      minimum width=1.9cm, minimum height=1.5cm},
+    piena/.style={cella, fill=wvverdet, draw=wvverde, line width=1.2pt},
+    blocco/.style={rectangle, rounded corners=4pt, draw=joiceaccent,
+      fill=joiceaccent!8, line width=1pt, align=center, minimum height=1.8cm,
+      minimum width=4.6cm, text=joicetext},
+    dato/.style={draw=wvverde, line width=2.2pt, -{Stealth[length=4.5mm]}},
+    indice/.style={draw=wvviola, line width=2pt, -{Stealth[length=4mm]}},
+    mano/.style={draw=wvciano, line width=2pt, -{Stealth[length=4mm]}},
+    nota/.style={font=\normalsize, text=joicesecondary, align=center},
+    etich/.style={font=\normalsize\ttfamily, text=wvviola}]
+
+  % ---------------- le celle della coda
+  \foreach \i in {0,...,9} {
+    \pgfmathsetmacro{\x}{\i*2.0}
+    \ifnum\i>2 \ifnum\i<8
+      \node[piena] (c\i) at (\x,0) {};
+    \else
+      \node[cella] (c\i) at (\x,0) {};
+    \fi\else
+      \node[cella] (c\i) at (\x,0) {};
+    \fi
+  }
+  \node[font=\Large] at (19.3,0) {$\cdots$};
+  \node[nota, anchor=south] at (19.3,1.1) {256 slots\\of 16 bits};
+
+  % ---------------- indici
+  \draw[indice] (6.0,-2.6) -- (c3.south);
+  \node[etich, anchor=north] at (6.0,-2.7) {txf\_rd};
+  \node[nota, anchor=north] at (6.0,-3.5) {oldest sample,\\the next to leave};
+
+  \draw[indice] (16.0,-2.6) -- (c8.south);
+  \node[etich, anchor=north] at (16.0,-2.7) {txf\_wr};
+  \node[nota, anchor=north] at (16.0,-3.5) {first free slot,\\where the next one lands};
+
+  % ---------------- contatore: la porzione occupata
+  \draw[decorate, decoration={brace, amplitude=9pt}, draw=wvviola, line width=1.4pt]
+    (c3.north west) -- (c7.north east);
+  \node[etich, anchor=south] at (10.0,1.5) {txf\_cnt};
+  \node[nota, anchor=south] at (10.0,2.2) {how many samples are queued};
+
+  % ---------------- ingresso
+  \node[blocco] (src) at (-7.4,0) {masked sum\\or bypass};
+  \draw[dato] (src.east) -- node[above, nota] {new sample} (c0.west);
+  \node[nota, anchor=north, text width=5cm] at (-3.7,-1.1)
+    {written only if\\ \texttt{txf\_cnt < 256}};
+
+  % ---------------- uscita
+  \node[blocco] (fsm) at (28.0,0) {TX state machine\\$\to$ UART};
+  \draw[dato] (20.6,0) -- (fsm.west);
+  \node[nota, anchor=north, text width=5.4cm] at (24.3,-1.1)
+    {read only if\\ \texttt{txf\_cnt $\neq$ 0}};
+
+  % ---------------- avvolgimento, sotto a tutto
+  \draw[indice, dashed] (18.0,-5.6) -- (0.0,-5.6);
+  \draw[indice, dashed, -] (18.0,-1.0) -- (18.0,-5.6);
+  \draw[indice, dashed, -] (0.0,-5.6) -- (0.0,-1.0);
+  \node[nota, anchor=north] at (9.0,-5.9)
+    {the indices are 8 bits: after slot 255 they return to 0 on their own};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="audio_analogic_tb_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="audio_analogic_tb" />
+            <top_module name="glbl" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="10.162317035 ms"></ZoomStartTime>
+      <ZoomEndTime time="30.381912212 ms"></ZoomEndTime>
+      <Cursor1Time time="10.029048944 ms"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="294"></NameColumnWidth>
+      <ValueColumnWidth column_width="231"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="4" />
+   <wvobject fp_name="/audio_analogic_tb/sw" type="array">
+      <obj_property name="ElementShortName">sw[7:0]</obj_property>
+      <obj_property name="ObjectShortName">sw[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/audio_analogic_tb/wave_input" type="array">
+      <obj_property name="ElementShortName">wave_input[15:0]</obj_property>
+      <obj_property name="ObjectShortName">wave_input[15:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/audio_analogic_tb/wave_output" type="array">
+      <obj_property name="ElementShortName">wave_output[15:0]</obj_property>
+      <obj_property name="ObjectShortName">wave_output[15:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/audio_analogic_tb/step_idx" type="other">
+      <obj_property name="ElementShortName">step_idx</obj_property>
+      <obj_property name="ObjectShortName">step_idx</obj_property>
+   </wvobject>
+</wave_config>

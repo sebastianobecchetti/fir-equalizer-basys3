@@ -1,0 +1,67 @@
+% Schema a blocchi del sistema, per le slide.
+% Autonomo: non dipende da altri file del progetto.
+% Genera con:  xelatex schema_blocchi_slide.tex
+%              pdftoppm -r 200 -png -singlefile schema_blocchi_slide.pdf schema_blocchi_slide
+\documentclass[border=10pt]{standalone}
+\usepackage{fontspec}
+\setsansfont{Helvetica Neue}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+\definecolor{bordo}{HTML}{1A73E8}
+\definecolor{riemp}{HTML}{EDF4FD}
+\definecolor{grigio}{HTML}{9AA0A6}
+\definecolor{inchiostro}{HTML}{1D1D1F}
+
+\begin{document}
+\sffamily
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  blk/.style   = {rounded corners=4pt, draw=bordo, line width=0.9pt, fill=riemp,
+                  align=center, inner sep=7pt, minimum height=1.15cm, text=inchiostro},
+  clk/.style   = {rounded corners=4pt, draw=grigio, line width=0.9pt, fill=black!3,
+                  align=center, inner sep=7pt, minimum height=1.15cm, text=inchiostro},
+  dato/.style  = {-{Stealth[length=2.6mm]}, line width=0.9pt, draw=inchiostro},
+  ctrl/.style  = {-{Stealth[length=2.2mm]}, line width=0.8pt, draw=grigio},
+  et/.style    = {font=\sffamily\small, text=grigio, inner sep=2pt}
+]
+
+\node[blk] (rx)   {UART RX};
+\node[blk, right=9mm of rx]   (asm)  {Assembler\\byte\,$\rightarrow$\,int16};
+\node[blk, right=44mm of asm] (fir)  {FIR bank\\(7 bands)};
+\node[blk, right=9mm of fir]  (sum)  {Masked\\sum};
+\node[blk, right=9mm of sum]  (rnd)  {Rounding\\and saturation};
+\node[blk, right=9mm of rnd]  (fifo) {Output FIFO\\256 samples};
+\node[blk, right=9mm of fifo] (dis)  {Disassembler\\int16\,$\rightarrow$\,byte};
+\node[blk, right=16mm of dis] (tx)   {UART TX};
+
+\coordinate (in)  at ([xshift=-16mm] rx.west);
+\coordinate (out) at ([xshift=16mm] tx.east);
+
+\draw[dato] (in)   -- node[et, above] {1 byte} (rx.west);
+\draw[dato] (rx)   -- (asm);
+\draw[dato] (asm)  -- node[et, above, pos=0.62] {2 bytes = 16 bits} (fir);
+\draw[dato] (fir)  -- (sum);
+\draw[dato] (sum)  -- (rnd);
+\draw[dato] (rnd)  -- (fifo);
+\draw[dato] (fifo) -- (dis);
+\draw[dato] (dis)  -- node[et, above] {1 byte} (tx.west);
+\draw[dato] (tx.east) -- (out);
+
+% bypass: dal campione ricomposto direttamente allo stadio di uscita
+\coordinate (bp) at ($(asm.east)!0.25!(fir.west)$);
+\draw[ctrl] (bp) -- ++(0,26mm) -| ([xshift=-7mm] rnd.north);
+\node[et, above] at ($(bp)!0.5!([xshift=-7mm] rnd.north) + (0,26mm)$) {bypass};
+
+% comandi dagli switch
+\draw[ctrl] ([yshift=12mm] sum.north) -- (sum.north);
+\node[et, above] at ([yshift=12mm] sum.north) {sw[6:0]};
+\draw[ctrl] ([yshift=12mm, xshift=10mm] rnd.north) -- ([xshift=10mm] rnd.north);
+\node[et, above] at ([yshift=12mm, xshift=10mm] rnd.north) {sw\_bypass};
+
+% clock
+\node[clk, below=16mm of asm] (ck) {Clock wizard\\$100 \rightarrow 50$ MHz};
+\draw[ctrl] (ck.north) -- node[et, right] {clk 50 MHz} (asm.south);
+
+\end{tikzpicture}
+\end{document}

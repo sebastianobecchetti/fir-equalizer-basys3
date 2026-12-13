@@ -1,0 +1,107 @@
+% Diagramma degli stati della FSM di trasmissione, versione "classica" a
+% pallini tondi, pensata per la slide.
+%
+% I colori sono quelli assegnati alle tracce nel Waveform Viewer, cosi' il
+% diagramma e lo screenshot della simulazione si leggono insieme: ogni freccia
+% porta il colore del segnale che la fa commutare.
+%   giallo  tx_fsm, lo stato
+%   ciano   tx_busy, l'handshake con la UART
+%   viola   txf_cnt, il contatore della coda
+%   rosso   rst
+%   grigio  nessun segnale, transizione immediata
+%
+% Genera:  xelatex fsm_stati_slide.tex
+%          pdfcrop --margins 14 fsm_stati_slide.pdf
+%          pdftoppm -png -r 150 fsm_stati_slide.pdf images/fsm_stati_slide
+\documentclass[12pt,a4paper,italian]{book}
+\input{joice/joice-style}
+\geometry{paperwidth=34cm, paperheight=32cm, margin=0.5cm}
+\pagestyle{empty}
+
+% Tinte della waveform. Ciano e viola sono scuriti rispetto allo schermo:
+% su fondo nero reggono, su carta bianca sarebbero troppo chiari.
+\definecolor{wvgiallo}{HTML}{C9A227}   % tx_fsm
+\definecolor{wvgiallot}{HTML}{FBF3DC}  % riempimento degli stati
+\definecolor{wvciano}{HTML}{2E9FC4}    % tx_busy
+\definecolor{wvviola}{HTML}{8B5FBF}    % txf_cnt
+\definecolor{wvrosso}{HTML}{FF4040}    % rst
+\definecolor{wvgrigio}{HTML}{808080}   % nessun segnale
+
+\begin{document}
+\noindent
+\begin{tikzpicture}[
+    font=\large,
+    stato/.style={circle, draw=wvgiallo, fill=wvgiallot, line width=1.6pt,
+      minimum size=3.1cm, align=center, text=joicetext, inner sep=1pt},
+    partenza/.style={stato, fill=wvgiallo!35, line width=2.6pt},
+    busy/.style={draw=wvciano, line width=2pt, -{Stealth[length=4mm]}},
+    coda/.style={draw=wvviola, line width=2pt, -{Stealth[length=4mm]}},
+    sempre/.style={draw=wvgrigio, line width=2pt, -{Stealth[length=4mm]}},
+    azzera/.style={draw=wvrosso, line width=1.8pt, -{Stealth[length=4mm]}},
+    busyatt/.style={draw=wvciano, line width=1.1pt, opacity=0.8,
+      -{Stealth[length=2.6mm]}},
+    codatt/.style={draw=wvviola, line width=1.1pt, opacity=0.8,
+      -{Stealth[length=2.6mm]}},
+    cond/.style={font=\normalsize\bfseries, text=black, fill=white, inner sep=2.5pt},
+    attcond/.style={font=\small, text=joicesecondary, fill=white, inner sep=2pt},
+    azione/.style={font=\small\ttfamily, text=joicesecondary, align=center}]
+
+  \def\R{7.4cm}
+
+  \node[partenza] (s0) at ( 90:\R) {\textbf{IDLE}};
+  \node[stato]    (s1) at ( 38.6:\R) {\textbf{LSB}\\\textbf{REQ}};
+  \node[stato]    (s2) at (-12.9:\R) {\textbf{LSB}\\\textbf{BUSY}};
+  \node[stato]    (s3) at (-64.3:\R) {\textbf{LSB}\\\textbf{DONE}};
+  \node[stato]    (s4) at (-115.7:\R) {\textbf{MSB}\\\textbf{REQ}};
+  \node[stato]    (s5) at (-167.1:\R) {\textbf{MSB}\\\textbf{BUSY}};
+  \node[stato]    (s6) at ( 141.4:\R) {\textbf{MSB}\\\textbf{DONE}};
+
+  % --- transizioni in avanti, col colore del segnale che le comanda
+  \draw[coda]   (s0) to[bend left=12] node[cond, pos=0.5] {txf\_cnt $\neq$ 0} (s1);
+  \draw[sempre] (s1) to[bend left=12] node[cond, pos=0.5] {always} (s2);
+  \draw[busy]   (s2) to[bend left=12] node[cond, pos=0.5] {tx\_busy = 1} (s3);
+  \draw[busy]   (s3) to[bend left=12] node[cond, pos=0.5] {tx\_busy = 0} (s4);
+  \draw[sempre] (s4) to[bend left=12] node[cond, pos=0.5] {always} (s5);
+  \draw[busy]   (s5) to[bend left=12] node[cond, pos=0.5] {tx\_busy = 1} (s6);
+  \draw[busy]   (s6) to[bend left=12] node[cond, pos=0.5] {tx\_busy = 0} (s0);
+
+  % --- anelli di attesa: lo stato non cambia
+  \draw[codatt] (s0) to[out=130,in=50,looseness=7]
+    node[attcond, above=1mm] {txf\_cnt = 0} (s0);
+  \draw[busyatt] (s2) to[out=-50,in=30,looseness=7]
+    node[attcond, right=1mm] {tx\_busy = 0} (s2);
+  \draw[busyatt] (s3) to[out=-95,in=-15,looseness=7]
+    node[attcond, below right=0mm and 1mm] {tx\_busy = 1} (s3);
+  \draw[busyatt] (s5) to[out=-150,in=-230,looseness=7]
+    node[attcond, left=1mm] {tx\_busy = 0} (s5);
+  \draw[busyatt] (s6) to[out=190,in=110,looseness=7]
+    node[attcond, above left=0mm and 1mm] {tx\_busy = 1} (s6);
+
+  % --- reset: da qualunque stato si torna a IDLE
+  \draw[azzera] (-7.2,11.4) -- (s0);
+  \node[cond, text=wvrosso, rotate=-29] at (-4.5,9.6) {rst = 1};
+  \node[font=\small, text=wvrosso, align=center] at (-7.9,12.1)
+    {from any\\state};
+
+  % --- cosa fa ciascuno stato
+  \node[azione, right=3mm of s1] {tx\_byte = LSB\\tx\_start = 1};
+  \node[azione, below=3mm of s4] {tx\_byte = MSB\\tx\_start = 1};
+
+  % --- legenda: un colore per segnale, come nella waveform
+  \begin{scope}[shift={(-12.6,-11.2)}]
+    \draw[coda]   (0,0) -- (1.4,0);
+    \node[anchor=west, font=\normalsize] at (1.7,0)
+      {\texttt{txf\_cnt}, the queue counter};
+    \draw[busy]   (0,-1.0) -- (1.4,-1.0);
+    \node[anchor=west, font=\normalsize] at (1.7,-1.0)
+      {\texttt{tx\_busy}, the handshake with the UART};
+    \draw[sempre] (0,-2.0) -- (1.4,-2.0);
+    \node[anchor=west, font=\normalsize, text=joicesecondary] at (1.7,-2.0)
+      {no signal: immediate transition};
+    \draw[azzera] (0,-3.0) -- (1.4,-3.0);
+    \node[anchor=west, font=\normalsize, text=wvrosso] at (1.7,-3.0)
+      {\texttt{rst}, back to idle};
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}
