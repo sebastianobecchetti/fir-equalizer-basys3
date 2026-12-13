@@ -88,43 +88,7 @@
           <Attr Name="UsedIn" Val="simulation"/>
         </FileInfo>
       </File>
-      <File Path="Z:/Users/sebastianobecchetti/dev/fir_fpga_1/coe_files/band0.coe">
-        <FileInfo>
-          <Attr Name="UsedIn" Val="synthesis"/>
-          <Attr Name="UsedIn" Val="simulation"/>
-        </FileInfo>
-      </File>
-      <File Path="Z:/Users/sebastianobecchetti/dev/fir_fpga_1/coe_files/band1.coe">
-        <FileInfo>
-          <Attr Name="UsedIn" Val="synthesis"/>
-          <Attr Name="UsedIn" Val="simulation"/>
-        </FileInfo>
-      </File>
-      <File Path="Z:/Users/sebastianobecchetti/dev/fir_fpga_1/coe_files/band2.coe">
-        <FileInfo>
-          <Attr Name="UsedIn" Val="synthesis"/>
-          <Attr Name="UsedIn" Val="simulation"/>
-        </FileInfo>
-      </File>
-      <File Path="Z:/Users/sebastianobecchetti/dev/fir_fpga_1/coe_files/band3.coe">
-        <FileInfo>
-          <Attr Name="UsedIn" Val="synthesis"/>
-          <Attr Name="UsedIn" Val="simulation"/>
-        </FileInfo>
-      </File>
-      <File Path="Z:/Users/sebastianobecchetti/dev/fir_fpga_1/coe_files/band4.coe">
-        <FileInfo>
-          <Attr Name="UsedIn" Val="synthesis"/>
-          <Attr Name="UsedIn" Val="simulation"/>
-        </FileInfo>
-      </File>
-      <File Path="Z:/Users/sebastianobecchetti/dev/fir_fpga_1/coe_files/band5.coe">
-        <FileInfo>
-          <Attr Name="UsedIn" Val="synthesis"/>
-          <Attr Name="UsedIn" Val="simulation"/>
-        </FileInfo>
-      </File>
-      <File Path="Z:/Users/sebastianobecchetti/dev/fir_fpga_1/coe_files/band6.coe">
+      <File Path="$PPRDIR/../../coe_files/band1.coe">
         <FileInfo>
           <Attr Name="UsedIn" Val="synthesis"/>
           <Attr Name="UsedIn" Val="simulation"/>
