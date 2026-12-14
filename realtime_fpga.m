@@ -1,17 +1,3 @@
-%% Elaborazione in tempo reale attraverso l'FPGA (Basys 3, 7 bande FIR)
-% Lo script manda l'audio alla scheda a blocchi e riproduce SUBITO i campioni
-% che tornano indietro, invece di aspettare la fine del file. Si possono quindi
-% muovere gli switch SW0..SW6 mentre il suono scorre e sentire l'effetto dal vivo.
-%
-% RICHIEDE il bitstream con la FIFO di uscita da 256 campioni: con il buffer da
-% un solo campione i blocchi grandi usati qui farebbero perdere campioni.
-%
-% PRIMA DI PARTIRE, sul lato Windows:
-%   Gestione dispositivi -> Porte (COM e LPT) -> la propria COM -> Proprieta'
-%   -> Impostazioni avanzate -> Latency Timer da 16 ms a 1 ms.
-%   Senza questa modifica ogni blocco paga fino a 16 ms di attesa e il tempo
-%   reale non sta in piedi.
-
 clear; clc; close all;
 
 % ===================== PARAMETRI UTENTE =====================
@@ -22,6 +8,7 @@ FS         = 48000;       % Frequenza di campionamento fissa dell'FPGA [Hz]
 SORGENTE   = 'file';      % 'file' = riproduce un WAV, 'microfono' = ingresso dal vivo
 WAV_IN     = 'Hiromi, Anthony Jackson, Simon Phillips - Dreamer.wav';
 MAX_SEC    = [];          % Durata da elaborare [s]; [] = tutto il file
+
 
 BLOCCO     = 2048;        % Campioni per blocco: compromesso fra latenza e margine
 SALVA_WAV  = true;        % Salva anche l'uscita su file

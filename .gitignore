@@ -22,3 +22,6 @@ Thumbs.db
 
 # uscite della scheda ricavate dal brano protetto (le figure .png restano)
 sweep/*.wav
+
+# cartella di consegna (copia completa, non va nel repository)
+consegna/

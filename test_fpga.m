@@ -2,7 +2,7 @@
 clear; clc; close all;
 
 % ===================== PARAMETRI UTENTE =====================
-FPGA_SW      = [1, 1, 1, 1, 1, 1, 1];   % switch impostati sulla Basys 3
+FPGA_SW      = [0, 0, 0, 0, 1, 1, 1];   % switch impostati sulla Basys 3
 PORT         = 'COM8';                  % porta seriale della scheda
 BAUD         = 2000000;                 % coincide con BAUD_RATE in top_audio_fpga.vhd
 CHUNK_SIZE   = 4126;                    % campioni per blocco
@@ -11,7 +11,7 @@ MAX_SEC      = [25, 35];                % intervallo del file da inviare [s]
 FS_FPGA      = 48000;                   % frequenza di campionamento della scheda [Hz]
 OUT_DIR      = 'sweep';
 SHOW_FIGURES = true;
-PLAY_AUDIO   = true;                    % true = riproduce l'uscita della scheda a fine trasferimento
+PLAY_AUDIO = false;
 % ============================================================
 
 BASE_NAME = sprintf('%d', FPGA_SW);
@@ -61,10 +61,10 @@ t = (0 : numel(x_in) - 1).' / FS_FPGA;
 
 [~, ~] = mkdir(OUT_DIR);
 audiowrite(WAV_OUT, y, FS_FPGA);
-fprintf('Audio filtrato salvato in: "%s"\n', WAV_OUT);
-if PLAY_AUDIO
-    sound(y, FS_FPGA);
+if PLAY_AUDIO == true
+    sound(y, FS_FPGA)
 end
+fprintf('Audio filtrato salvato in: "%s"\n', WAV_OUT);
 
 % 5. Uscita attesa: convoluzione con la somma delle bande abilitate dagli switch
 h_sel = sum(ref.h_q(:, FPGA_SW == 1), 2);
@@ -94,6 +94,7 @@ if SHOW_FIGURES
     saveas(fig, FIG_OUT);
     fprintf('Figura salvata in: "%s"\n', FIG_OUT);
 end
+
 
 % ---------------------------------------------------------------------------
 

@@ -69,12 +69,12 @@ Le motivazioni di queste specifiche sono nella presentazione.
 ├── bitstream/subbank_filter_top.bit  bitstream già pronto da caricare sulla Basys 3
 ├── input.wav                       segnale di prova (toni a frequenza crescente)
 ├── wav_prova/                      segnali di prova a 48 kHz, mono (vedi §4.7)
-└── (Hiromi, Anthony Jackson, Simon Phillips - Dreamer.wav)  brano usato per le misure: non incluso, è protetto da diritto d'autore
+└── Hiromi, Anthony Jackson, Simon Phillips - Dreamer.wav   brano usato per le misure (nella consegna sì, nel repository GitHub no: è protetto da diritto d'autore)
 ```
 
 ---
 
-> **Nel repository** il progetto Vivado contiene solo i sorgenti: `.xpr`, VHDL, vincoli, configurazioni degli IP (`.xci`) e i `.coe`. Cache, output generati degli IP, run e simulazioni si rigenerano all'apertura (*Generate Output Products* sugli IP, poi sintesi). Il bitstream già pronto è in `bitstream/`. Il brano usato per le misure e i WAV in uscita ricavati da esso non sono inclusi per motivi di diritto d'autore: al loro posto si può usare qualsiasi WAV o quelli in `wav_prova/`.
+> **Nel repository GitHub** (non nella consegna, che è completa) il progetto Vivado contiene solo i sorgenti: `.xpr`, VHDL, vincoli, configurazioni degli IP (`.xci`) e i `.coe`. Cache, output generati degli IP, run e simulazioni si rigenerano all'apertura (*Generate Output Products* sugli IP, poi sintesi). Il bitstream già pronto è in `bitstream/`. Il brano usato per le misure e i WAV in uscita ricavati da esso non sono inclusi per motivi di diritto d'autore: al loro posto si può usare qualsiasi WAV o quelli in `wav_prova/`.
 
 ## 3. Cosa serve
 
